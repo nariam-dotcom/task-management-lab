@@ -9,13 +9,12 @@ tasks = []
 
 
 def add_task(title, description, due_date):
-    if not validate_task_title(title):
-        return
-
-    if not validate_task_description(description):
-        return
-
-    if not validate_due_date(due_date):
+    try:
+        validate_task_title(title)
+        validate_task_description(description)
+        validate_due_date(due_date)
+    except ValueError as error:
+        print(error)
         return
 
     task = {
@@ -34,7 +33,7 @@ def mark_task_as_complete(index, tasks=tasks):
         tasks[index]["completed"] = True
         print("Task marked as complete!")
     else:
-        print("Error: Invalid task number.")
+        print("Invalid task number!")
 
 
 def view_pending_tasks(tasks=tasks):
@@ -46,22 +45,21 @@ def view_pending_tasks(tasks=tasks):
         print("No pending tasks.")
         return
 
-    print("\nPending Tasks:")
-
     for index, task in enumerate(tasks):
         if not task["completed"]:
-            print(f"\nTask {index + 1}")
-            print(f"Title: {task['title']}")
+            print(f"{index + 1}. {task['title']}")
             print(f"Description: {task['description']}")
             print(f"Due Date: {task['due_date']}")
 
 
 def calculate_progress(tasks=tasks):
-    if not tasks:
-        return 0
+    if len(tasks) == 0:
+        return 0.0
 
     completed_tasks = sum(
         1 for task in tasks if task["completed"]
     )
 
-    return (completed_tasks / len(tasks)) * 100
+    progress = (completed_tasks / len(tasks)) * 100
+
+    return progress
